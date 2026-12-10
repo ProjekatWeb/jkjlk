@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="sr-ME">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParkirajMe | Slobodna mjesta u Budvi</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b3d91">
+    <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="ParkirajMe">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="vrh">
+        <div class="sadrzaj vrh-red">
+            <a class="logo" href="index.html"><span class="znak">P</span><span class="ime">ParkirajMe</span></a>
+            <button type="button" id="instaliraj" class="dugme providno mali" hidden>Instaliraj</button>
+        </div>
+    </header>
+
+    <main class="sadrzaj">
+        <section class="uvod">
+            <h1>Slobodna mjesta u Budvi</h1>
+            <p>Izaberite parking, rezervišite mjesto unaprijed i dođite bez kruženja. Brojevi se osvježavaju na svakih 10 sekundi.</p>
+        </section>
+
+        <p id="demo-traka" class="upozorenje" hidden>Demo verzija: ovdje nema pravog servera, pa se rezervacije pamte samo u ovom browseru, na ovom uređaju.</p>
+
+        <div id="poruka" class="poruka" role="status" hidden></div>
+
+        <section id="karta" class="karta" aria-label="Vaša rezervacija" hidden>
+            <div class="karta-info">
+                <p class="karta-naslov">Vaša rezervacija</p>
+                <h2 id="k-naziv"></h2>
+                <p>Tablica <b id="k-tablica"></b>, kod <b id="k-kod"></b>, ukupno <b id="k-ukupno"></b></p>
+            </div>
+            <div class="karta-vrijeme">
+                <span class="tabla malo"><b id="odbrojavanje">00:00:00</b><small>do isteka</small></span>
+            </div>
+            <div class="karta-dugmad">
+                <button type="button" id="produzi" class="dugme">Produži za 1 sat</button>
+                <button type="button" id="otkazi" class="dugme providno">Otkaži rezervaciju</button>
+            </div>
+        </section>
+
+        <div class="filteri">
+            <div class="izbor" role="group" aria-label="Vrsta parkinga">
+                <button type="button" data-tip="svi" aria-pressed="true">Svi</button>
+                <button type="button" data-tip="gradski" aria-pressed="false">Gradski</button>
+                <button type="button" data-tip="privatni" aria-pressed="false">Privatni</button>
+            </div>
+            <label class="prekidac">
+                <input type="checkbox" id="samoSlobodni">
+                Samo sa slobodnim mjestima
+            </label>
+        </div>
+
+        <div class="raspored">
+            <section class="mapa-kolona" aria-label="Mapa parkinga">
+                <div class="mapa">
+                    <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <rect class="s-kopno" width="1000" height="700"/>
+
+                        <rect class="s-zgrada" x="275" y="20"  width="185" height="100" rx="10"/>
+                        <rect class="s-zgrada" x="485" y="20"  width="190" height="100" rx="10"/>
+                        <rect class="s-zgrada" x="705" y="20"  width="160" height="100" rx="10"/>
+                        <rect class="s-zgrada" x="895" y="20"  width="95"  height="100" rx="10"/>
+
+                        <rect class="s-zgrada" x="275" y="165" width="185" height="150" rx="10"/>
+                        <rect class="s-zgrada" x="485" y="165" width="190" height="150" rx="10"/>
+                        <rect class="s-zgrada" x="705" y="165" width="160" height="150" rx="10"/>
+                        <rect class="s-zgrada" x="895" y="165" width="95"  height="150" rx="10"/>
+
+                        <rect class="s-zgrada" x="275" y="350" width="185" height="185" rx="10"/>
+                        <rect class="s-park"   x="485" y="350" width="190" height="185" rx="10"/>
+                        <rect class="s-zgrada" x="705" y="350" width="160" height="185" rx="10"/>
+                        <rect class="s-zgrada" x="895" y="350" width="95"  height="185" rx="10"/>
+
+                        <rect class="s-zgrada" x="275" y="605" width="185" height="75"  rx="10"/>
+                        <rect class="s-zgrada" x="485" y="605" width="190" height="75"  rx="10"/>
+                        <rect class="s-zgrada" x="705" y="605" width="160" height="75"  rx="10"/>
+                        <rect class="s-zgrada" x="895" y="605" width="95"  height="75"  rx="10"/>
+
+                        <path class="s-ulica" stroke-width="14" d="M470 0V700 M690 0V700 M880 0V700"/>
+                        <path class="s-ulica" stroke-width="22" d="M240 140H1000 M240 330H1000 M230 570H1000"/>
+                        <path class="s-ulica" stroke-width="28" d="M245 0C220 130 265 210 235 330C205 450 265 570 225 700"/>
+
+                        <path class="s-pijesak" d="M150 0C120 120 170 200 140 330C110 450 170 560 130 700"/>
+                        <path class="s-more" d="M0 0H150C120 120 170 200 140 330C110 450 170 560 130 700H0Z"/>
+                        <text class="s-tekst" transform="translate(70 380) rotate(-90)" text-anchor="middle">Jadransko more</text>
+                    </svg>
+                    <div id="oznake"></div>
+                </div>
+
+                <ul class="legenda">
+                    <li><span class="uzorak gradski"></span>Gradski parking</li>
+                    <li><span class="uzorak privatni"></span>Privatno mjesto</li>
+                    <li><span class="tackica ok"></span>Slobodno</li>
+                    <li><span class="tackica malo"></span>Skoro puno</li>
+                    <li><span class="tackica puno"></span>Puno</li>
+                </ul>
+                <p class="napomena">Shematski prikaz, lokacije nisu u razmjeri.</p>
+            </section>
+
+            <section class="lista-kolona" aria-label="Lista parkinga">
+                <div class="lista-zaglavlje">
+                    <h2>Parkinzi</h2>
+                    <span id="zbir"></span>
+                </div>
+                <div id="lista" class="lista">
+                    <p class="prazno">Učitavam parkinge...</p>
+                </div>
+                <p id="osvjezeno" class="napomena"></p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="podnozje">
+        <div class="sadrzaj">
+            <p>Demonstracioni podaci: parkinzi, cijene i zauzetost su izmišljeni. Plaćanje je simulirano.</p>
+            <p id="vlasnik-veza"><a href="vlasnik.php">Za vlasnike parkinga</a></p>
+        </div>
+    </footer>
+
+    <dialog id="dijalog" aria-labelledby="d-naziv">
+        <form id="d-forma" novalidate>
+            <div class="d-vrh">
+                <div>
+                    <h2 id="d-naziv"></h2>
+                    <p id="d-opis"></p>
+                </div>
+                <span id="d-tabla" class="tabla"><b id="d-slobodno"></b><small id="d-status"></small></span>
+            </div>
+
+            <div class="d-tijelo">
+                <p id="d-blokada" class="upozorenje" hidden></p>
+
+                <div id="d-polja">
+                    <div class="polje">
+                        <span class="naslov-polja" id="d-sati-naslov">Koliko sati</span>
+                        <div class="brojac" role="group" aria-labelledby="d-sati-naslov">
+                            <button type="button" id="manje" aria-label="Manje sati">&minus;</button>
+                            <output id="d-sati">1 h</output>
+                            <button type="button" id="vise" aria-label="Više sati">+</button>
+                        </div>
+                    </div>
+                    <div class="polje">
+                        <label for="tablica" class="naslov-polja">Registarska tablica</label>
+                        <input id="tablica" class="tablica" maxlength="10" autocomplete="off"
+                               autocapitalize="characters" placeholder="PG 123-AB">
+                    </div>
+                </div>
+
+                <p id="d-greska" class="greska" role="alert"></p>
+
+                <div class="d-dugmad">
+                    <button type="submit" id="d-dugme" class="dugme">Rezerviši</button>
+                    <button type="button" id="d-zatvori" class="dugme providno">Zatvori</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="lokalni-server.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
