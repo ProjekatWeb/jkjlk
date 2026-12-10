@@ -191,7 +191,7 @@ function ukljuciDemo() {
     demo = true;
     spremi(KLJUC_NACINA, 'demo');
     $('demo-traka').hidden = false;
-    $('vlasnik-veza').hidden = true;
+    $('vlasnik-veza').querySelector('a').href = 'vlasnik.html';
 }
 
 async function procitajStanje() {

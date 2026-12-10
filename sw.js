@@ -1,4 +1,4 @@
-const KES = 'parkiraj-v3';
+const KES = 'parkiraj-v4';
 
 const FAJLOVI = [
     './',
@@ -6,6 +6,8 @@ const FAJLOVI = [
     'style.css',
     'app.js',
     'lokalni-server.js',
+    'vlasnik.html',
+    'vlasnik.js',
     'manifest.json',
     'icons/icon-192.png',
     'icons/icon-512.png',

@@ -1,5 +1,7 @@
 const LokalniServer = (() => {
     const KLJUC = 'parkiraj_demo';
+    const KLJUC_ZAUZETO = 'parkiraj_demo_zauzeto';
+    const LOZINKA_VLASNIKA = 'promijeni-me';
     const MAX_SATI = 8;
 
     const PARKINZI = [
@@ -32,6 +34,23 @@ const LokalniServer = (() => {
         }
     }
 
+    function ucitajZauzeto() {
+        try {
+            const sacuvano = JSON.parse(localStorage.getItem(KLJUC_ZAUZETO));
+            return sacuvano && typeof sacuvano === 'object' ? sacuvano : {};
+        } catch (greska) {
+            return {};
+        }
+    }
+
+    function parkinziSada() {
+        const zauzeto = ucitajZauzeto();
+        return PARKINZI.map((p) => {
+            const broj = Number(zauzeto[p.id]);
+            return Number.isInteger(broj) ? Object.assign({}, p, { zauzeto: Math.max(0, Math.min(broj, p.ukupno)) }) : p;
+        });
+    }
+
     function sad() {
         return Math.floor(Date.now() / 1000);
     }
@@ -43,7 +62,7 @@ const LokalniServer = (() => {
     }
 
     function sviParkinzi(lista, vrijeme) {
-        return PARKINZI
+        return parkinziSada()
             .map((p) => sPodacima(p, lista, vrijeme))
             .sort((a, b) => a.udaljenost_m - b.udaljenost_m);
     }
@@ -83,7 +102,7 @@ const LokalniServer = (() => {
 
         const vrijeme = sad();
         const lista = ucitaj();
-        const osnovni = PARKINZI.find((p) => p.id === id);
+        const osnovni = parkinziSada().find((p) => p.id === id);
         if (!osnovni) {
             return odgovorGreska('Taj parking ne postoji.', 404);
         }
@@ -122,7 +141,7 @@ const LokalniServer = (() => {
             return odgovorGreska('Rezervacija može trajati najviše ' + MAX_SATI + ' sati.', 409);
         }
 
-        const parking = PARKINZI.find((p) => p.id === r.parking_id);
+        const parking = parkinziSada().find((p) => p.id === r.parking_id);
         r.do_vremena += 3600;
         r.cijena_ukupno += parking.cijena_sat;
         sacuvaj(lista);
@@ -149,6 +168,25 @@ const LokalniServer = (() => {
         return { sada: vrijeme, parkinzi: sviParkinzi(ucitaj(), vrijeme) };
     }
 
+    function sacuvajZauzeto(unos, lozinka) {
+        if (lozinka !== LOZINKA_VLASNIKA) {
+            return odgovorGreska('Pogrešna lozinka. Ništa nije sačuvano.', 403);
+        }
+        const zauzeto = ucitajZauzeto();
+        PARKINZI.forEach((p) => {
+            const tekst = String(unos[p.id] ?? '').trim();
+            if (tekst !== '' && /^[0-9]+$/.test(tekst)) {
+                zauzeto[p.id] = Math.max(0, Math.min(parseInt(tekst, 10), p.ukupno));
+            }
+        });
+        try {
+            localStorage.setItem(KLJUC_ZAUZETO, JSON.stringify(zauzeto));
+        } catch (greska) {
+            return odgovorGreska('Podaci se ne mogu sačuvati u ovom browseru.', 500);
+        }
+        return { ok: true, status: 200 };
+    }
+
     function posalji(podaci) {
         if (podaci.radnja === 'rezervisi') return rezervisi(podaci);
         if (podaci.radnja === 'produzi') return produzi(podaci);
@@ -156,5 +194,5 @@ const LokalniServer = (() => {
         return odgovorGreska('Nepoznata radnja.', 400);
     }
 
-    return { stanje: stanje, posalji: posalji };
+    return { stanje: stanje, posalji: posalji, sacuvajZauzeto: sacuvajZauzeto };
 })();
